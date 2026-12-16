@@ -7,7 +7,7 @@ import {
   Settings as SettingsIcon, LogOut, Menu, X, ChevronRight,
   Video, Target, TrendingUp, Zap, Check, Film, Activity,
   Bell, Lock, Trash2, Edit2, Mail, CircleDot, AlertTriangle,
-  CheckCircle, Image, Wifi, WifiOff, ArrowRight, Eye, EyeOff,
+  CheckCircle, Wifi, WifiOff, ArrowRight, Eye, EyeOff,
   Clock, Shield,
 } from "lucide-react";
 
@@ -1175,6 +1175,300 @@ function RecordPage({ onNav }: { onNav: (p: Page) => void }) {
   );
 }
 
+// ─── Basketball Court Model ───────────────────────────────────────────────────
+
+const COURT_ZONES = [
+  { id: "restricted",       label: "Restricted Area",     color: "#2563eb" },
+  { id: "paint",            label: "Paint (In The Lane)",  color: "#7c3aed" },
+  { id: "midrange",         label: "Mid-Range",            color: "#059669" },
+  { id: "corner3",          label: "Corner 3",             color: "#d97706" },
+  { id: "above-break-3",    label: "Above-Break 3",        color: "#dc2626" },
+];
+
+function CourtModel() {
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+
+  // Geometry constants (10px = 1ft, half-court 50ft × 47ft)
+  const BX = 250;                    // basket center x
+  const BY = 408;                    // basket y  (5.25 ft from baseline at y=460)
+  const ARC_R = 237.5;               // 3pt radius (23.75 ft)
+  const CX = 30;                     // corner 3pt line x (3 ft from sideline)
+  // y where 3pt arc meets the corner straight lines
+  const arcY = Math.round(BY - Math.sqrt(ARC_R * ARC_R - (BX - CX) * (BX - CX))); // ≈ 318
+
+  const lineColor  = "rgba(255,255,255,0.88)";
+  const dimLine    = "rgba(255,255,255,0.45)";
+  const dashLine   = "rgba(255,255,255,0.45)";
+
+  // Zone fill — lit when hovered
+  function zoneFill(id: string, base: string, lit: string) {
+    return hoveredZone === id ? lit : base;
+  }
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#e8eef6] shadow-sm p-5 lg:p-6">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-6 gap-4 flex-wrap">
+        <div>
+          <h2 className="font-bold text-[#0d1b2a]">Court Model</h2>
+          <p className="text-xs text-[#94a3b8] mt-0.5">
+            Half-court visualization · hover a zone to preview · heat map data populates here after analysis
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold bg-violet-50 text-violet-700 border border-violet-100 px-2.5 py-1 rounded-full"
+            style={{ fontFamily: F.mono }}>
+            Heat Map — Coming Soon
+          </span>
+          <span className="text-xs font-bold bg-[#eff6ff] text-[#2563eb] border border-blue-100 px-2.5 py-1 rounded-full"
+            style={{ fontFamily: F.mono }}>
+            Half Court
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        {/* ── Court SVG ── */}
+        <div className="w-full max-w-[520px] mx-auto lg:mx-0 shrink-0">
+          <svg
+            viewBox="0 0 500 470"
+            className="w-full rounded-2xl"
+            style={{ display: "block", filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.18))" }}
+          >
+            <defs>
+              {/* Hardwood gradient */}
+              <linearGradient id="cv-wood" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stopColor="#e8a53e" />
+                <stop offset="45%"  stopColor="#d4913a" />
+                <stop offset="100%" stopColor="#b87828" />
+              </linearGradient>
+              {/* Paint overlay */}
+              <linearGradient id="cv-paint" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stopColor="#1e3a5f" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#1e3a5f" stopOpacity="0.38" />
+              </linearGradient>
+              {/* Rim glow */}
+              <filter id="rim-glow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <clipPath id="court-clip">
+                <rect width="500" height="470" rx="6" />
+              </clipPath>
+            </defs>
+
+            <g clipPath="url(#court-clip)">
+              {/* ── Surface ── */}
+              <rect width="500" height="470" fill="url(#cv-wood)" />
+
+              {/* Wood grain lines */}
+              {Array.from({ length: 18 }, (_, i) => (
+                <line key={i} x1="0" y1={(i + 1) * 26} x2="500" y2={(i + 1) * 26}
+                  stroke="rgba(0,0,0,0.035)" strokeWidth="1" />
+              ))}
+
+              {/* ── Hover zone fills (invisible until hovered) ── */}
+              {/* Above-break 3 left */}
+              <path
+                d={`M 30,${arcY} A ${ARC_R},${ARC_R} 0 0,0 ${BX},${BY - ARC_R} L ${BX},18 L 30,18 Z`}
+                fill={zoneFill("above-break-3", "rgba(220,38,38,0)", "rgba(220,38,38,0.22)")}
+                style={{ cursor: "crosshair", transition: "fill 0.15s" }}
+                onMouseEnter={() => setHoveredZone("above-break-3")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+              {/* Above-break 3 right */}
+              <path
+                d={`M 470,${arcY} A ${ARC_R},${ARC_R} 0 0,1 ${BX},${BY - ARC_R} L ${BX},18 L 470,18 Z`}
+                fill={zoneFill("above-break-3", "rgba(220,38,38,0)", "rgba(220,38,38,0.22)")}
+                style={{ cursor: "crosshair", transition: "fill 0.15s" }}
+                onMouseEnter={() => setHoveredZone("above-break-3")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+              {/* Corner 3 left */}
+              <rect
+                x="0" y={arcY} width="30" height={460 - arcY}
+                fill={zoneFill("corner3", "rgba(217,119,6,0)", "rgba(217,119,6,0.28)")}
+                style={{ cursor: "crosshair", transition: "fill 0.15s" }}
+                onMouseEnter={() => setHoveredZone("corner3")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+              {/* Corner 3 right */}
+              <rect
+                x="470" y={arcY} width="30" height={460 - arcY}
+                fill={zoneFill("corner3", "rgba(217,119,6,0)", "rgba(217,119,6,0.28)")}
+                style={{ cursor: "crosshair", transition: "fill 0.15s" }}
+                onMouseEnter={() => setHoveredZone("corner3")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+              {/* Mid-range zones (between 3pt and paint, outside paint) */}
+              <path
+                d={`M 30,${arcY} A ${ARC_R},${ARC_R} 0 1,0 470,${arcY} L 330,${arcY > 270 ? arcY : 270} L 330,270 L 170,270 L 170,${arcY > 270 ? arcY : 270} Z`}
+                fill={zoneFill("midrange", "rgba(5,150,105,0)", "rgba(5,150,105,0.2)")}
+                style={{ cursor: "crosshair", transition: "fill 0.15s" }}
+                onMouseEnter={() => setHoveredZone("midrange")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+
+              {/* ── Paint area ── */}
+              <rect x="170" y="270" width="160" height="190" fill="url(#cv-paint)"
+                style={{ cursor: "crosshair", transition: "opacity 0.15s" }}
+                opacity={hoveredZone === "paint" ? 1.4 : 1}
+                onMouseEnter={() => setHoveredZone("paint")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+
+              {/* Restricted area fill */}
+              <path
+                d={`M 210,460 A 40,40 0 0,0 290,460 Z`}
+                fill={zoneFill("restricted", "rgba(37,99,235,0)", "rgba(37,99,235,0.35)")}
+                style={{ cursor: "crosshair", transition: "fill 0.15s" }}
+                onMouseEnter={() => setHoveredZone("restricted")}
+                onMouseLeave={() => setHoveredZone(null)}
+              />
+
+              {/* ── Court lines ── */}
+
+              {/* Half-court line */}
+              <line x1="0" y1="18" x2="500" y2="18" stroke={dimLine} strokeWidth="1.5" />
+
+              {/* Center circle — bottom half visible */}
+              <path d="M 190,18 A 60,60 0 0,1 310,18"
+                fill="none" stroke={dimLine} strokeWidth="1.5" />
+
+              {/* Court boundary */}
+              <rect x="2" y="2" width="496" height="466" rx="4"
+                fill="none" stroke={lineColor} strokeWidth="2.5" />
+
+              {/* Baseline */}
+              <line x1="0" y1="460" x2="500" y2="460" stroke={lineColor} strokeWidth="2.5" />
+
+              {/* Paint outline */}
+              <rect x="170" y="270" width="160" height="190"
+                fill="none" stroke={lineColor} strokeWidth="2" />
+
+              {/* Free throw line */}
+              <line x1="170" y1="270" x2="330" y2="270" stroke={lineColor} strokeWidth="2" />
+
+              {/* Free throw circle – top half (above FT line, solid) */}
+              <path d="M 190,270 A 60,60 0 0,0 310,270"
+                fill="none" stroke={lineColor} strokeWidth="2" />
+
+              {/* Free throw circle – bottom half (inside lane, dashed) */}
+              <path d="M 190,270 A 60,60 0 0,1 310,270"
+                fill="none" stroke={dashLine} strokeWidth="1.5" strokeDasharray="7 5" />
+
+              {/* Lane space marks — left side */}
+              {[334, 358, 382, 406].map((y) => (
+                <g key={`lane-${y}`}>
+                  <line x1="162" y1={y} x2="170" y2={y} stroke={lineColor} strokeWidth="1.5" />
+                  <line x1="330" y1={y} x2="338" y2={y} stroke={lineColor} strokeWidth="1.5" />
+                </g>
+              ))}
+
+              {/* Elbow marks at FT line level */}
+              <line x1="170" y1="262" x2="170" y2="270" stroke={lineColor} strokeWidth="1.5" />
+              <line x1="330" y1="262" x2="330" y2="270" stroke={lineColor} strokeWidth="1.5" />
+
+              {/* Restricted area arc */}
+              <path d="M 210,460 A 40,40 0 0,0 290,460"
+                fill="none" stroke={lineColor} strokeWidth="2" />
+
+              {/* 3pt corner lines */}
+              <line x1={CX}  y1="460" x2={CX}  y2={arcY} stroke={lineColor} strokeWidth="2" />
+              <line x1="470" y1="460" x2="470" y2={arcY} stroke={lineColor} strokeWidth="2" />
+
+              {/* 3pt arc */}
+              <path d={`M ${CX},${arcY} A ${ARC_R},${ARC_R} 0 1,0 470,${arcY}`}
+                fill="none" stroke={lineColor} strokeWidth="2" />
+
+              {/* ── Basket system ── */}
+              {/* Backboard */}
+              <rect x="223" y="435" width="54" height="5" rx="1"
+                fill="rgba(255,255,255,0.92)" />
+              {/* Support line */}
+              <line x1={BX} y1={BY + 12} x2={BX} y2="435"
+                stroke="rgba(255,255,255,0.30)" strokeWidth="1.5" />
+              {/* Net indicator lines */}
+              {[-6, -2, 2, 6].map((dx) => (
+                <line key={dx} x1={BX + dx} y1={BY + 12} x2={BX + dx * 1.4} y2={BY + 22}
+                  stroke="rgba(255,255,255,0.20)" strokeWidth="1" />
+              ))}
+              {/* Rim */}
+              <circle cx={BX} cy={BY} r="12"
+                fill="none" stroke="#f97316" strokeWidth="3"
+                filter="url(#rim-glow)" />
+              <circle cx={BX} cy={BY} r="3" fill="#f97316" opacity="0.7" />
+            </g>
+
+            {/* Court border shadow */}
+            <rect width="500" height="470" rx="6"
+              fill="none" stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+          </svg>
+        </div>
+
+        {/* ── Legend + info panel ── */}
+        <div className="flex-1 min-w-0 space-y-4">
+          {/* Zone legend */}
+          <div className="bg-[#f8fafc] rounded-2xl border border-[#e8eef6] p-4">
+            <p className="text-xs font-bold text-[#94a3b8] uppercase tracking-wider mb-3"
+              style={{ fontFamily: F.mono }}>
+              Court Zones
+            </p>
+            <div className="space-y-2">
+              {COURT_ZONES.map(({ id, label, color }) => (
+                <button
+                  key={id}
+                  onMouseEnter={() => setHoveredZone(id)}
+                  onMouseLeave={() => setHoveredZone(null)}
+                  className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl transition-colors text-left ${
+                    hoveredZone === id ? "bg-white shadow-sm" : "hover:bg-white/60"
+                  }`}
+                >
+                  <div className="w-9 h-4 rounded shrink-0 opacity-75" style={{ background: color }} />
+                  <span className="text-sm font-medium text-[#0d1b2a]">{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Key */}
+          <div className="bg-[#f8fafc] rounded-2xl border border-[#e8eef6] p-4">
+            <p className="text-xs font-bold text-[#94a3b8] uppercase tracking-wider mb-3"
+              style={{ fontFamily: F.mono }}>
+              Key
+            </p>
+            <div className="space-y-2">
+              {[
+                { swatch: <div className="w-5 h-5 rounded-full border-2 border-[#f97316]" />, label: "Basket / rim" },
+                { swatch: <div className="w-8 h-4 rounded opacity-50 bg-[#1e3a5f]" />,       label: "Paint area" },
+                { swatch: <div className="w-8 h-0.5 bg-white rounded border border-[#e2e8f0]" />, label: "Court lines" },
+                { swatch: <div className="w-8 h-0.5 rounded" style={{ borderTop: "2px dashed #94a3b8" }} />, label: "Dashed markings" },
+              ].map(({ swatch, label }) => (
+                <div key={label} className="flex items-center gap-3">
+                  <div className="w-9 flex items-center justify-center shrink-0">{swatch}</div>
+                  <span className="text-xs text-[#64748b]">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Coming soon note */}
+          <div className="bg-violet-50 border border-violet-100 rounded-2xl p-4">
+            <p className="text-xs font-bold text-violet-700 mb-1.5" style={{ fontFamily: F.mono }}>
+              Heat Map — Coming Soon
+            </p>
+            <p className="text-xs text-violet-600 leading-relaxed">
+              After video analysis, zones will be shaded <span className="font-semibold text-emerald-600">green</span> (hot)
+              through <span className="font-semibold text-red-600">red</span> (cold) based on your FG%
+              from each area of the court.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Statistics page ──────────────────────────────────────────────────────────
 
 function StatisticsPage() {
@@ -1235,40 +1529,15 @@ function StatisticsPage() {
         </ResponsiveContainer>
       </div>
 
-      {/* Session list */}
+      {/* Court model */}
       <div className="mb-6">
-        <SectionTitle title="All Sessions" />
-        <SessionTable rows={SESSIONS} />
+        <CourtModel />
       </div>
 
-      {/* Placeholder cards */}
-      <div className="grid md:grid-cols-2 gap-5">
-        {[
-          {
-            icon: Target, title: "Shot Chart", accent: "#2563eb", tint: "#eff6ff",
-            desc: "Visual court diagram showing where shots were taken, sized by attempts and color-coded by FG%.",
-          },
-          {
-            icon: Image, title: "Court Heat Map", accent: "#f97316", tint: "#fff7ed",
-            desc: "Density heat map overlaid on a full court view to highlight your hottest and coldest shooting zones.",
-          },
-        ].map(({ icon: Icon, title, accent, tint, desc }) => (
-          <div key={title}
-            className="bg-white rounded-2xl border-2 border-dashed border-[#e2e8f0] p-10 flex flex-col items-center text-center">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4" style={{ background: tint }}>
-              <Icon size={26} style={{ color: accent }} />
-            </div>
-            <span className="inline-flex items-center gap-1.5 bg-violet-50 text-violet-700 text-xs font-bold px-2.5 py-1 rounded-full mb-3"
-              style={{ fontFamily: F.mono }}>
-              <Zap size={11} /> Coming in v2
-            </span>
-            <h3 className="font-black text-[#0d1b2a] mb-2"
-              style={{ fontFamily: F.display, fontWeight: 800, fontSize: "1.15rem" }}>
-              {title}
-            </h3>
-            <p className="text-sm text-[#64748b] leading-relaxed max-w-xs">{desc}</p>
-          </div>
-        ))}
+      {/* Session list */}
+      <div className="mb-2">
+        <SectionTitle title="All Sessions" />
+        <SessionTable rows={SESSIONS} />
       </div>
     </div>
   );
