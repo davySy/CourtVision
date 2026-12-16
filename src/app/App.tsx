@@ -1378,8 +1378,8 @@ function CourtModel() {
               <line x1="470" y1="460" x2="470" y2={arcY} stroke={lineColor} strokeWidth="2" />
 
               {/* 3pt arc */}
-              <path d={`M ${CX},${arcY} A ${ARC_R},${ARC_R} 0 1,0 470,${arcY}`}
-                fill="none" stroke={lineColor} strokeWidth="2" />
+              <path d={`M ${CX},${arcY} A ${ARC_R},${ARC_R} 0 0,0 470,${arcY}`}
+                fill="none" stroke={lineColor} strokeWidth="2.5" />
 
               {/* ── Basket system ── */}
               {/* Backboard */}
