@@ -153,7 +153,7 @@ function Shell({
             className="text-foreground text-base tracking-wide uppercase"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, letterSpacing: "0.08em" }}
           >
-            CourtIQ
+            CourtVision
           </span>
         </div>
 
@@ -220,7 +220,7 @@ function Shell({
             className="text-foreground text-sm uppercase tracking-widest"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
           >
-            CourtIQ
+            CourtVision
           </span>
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
@@ -264,7 +264,7 @@ function LoginPage({ onLogin }: { onLogin: () => void }) {
               className="text-white text-lg uppercase tracking-widest"
               style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
             >
-              CourtIQ
+              CourtVision
             </span>
           </div>
 
@@ -283,7 +283,7 @@ function LoginPage({ onLogin }: { onLogin: () => void }) {
               <span className="text-primary">shot</span> you take.
             </h1>
             <p className="text-white/60 text-base max-w-sm leading-relaxed">
-              Upload your game footage and let CourtIQ automatically detect and
+              Upload your game footage and let CourtVision automatically detect and
               record your shooting stats — layups, mid-range, and beyond.
             </p>
 
@@ -318,7 +318,7 @@ function LoginPage({ onLogin }: { onLogin: () => void }) {
               className="text-foreground text-base uppercase tracking-widest"
               style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
             >
-              CourtIQ
+              CourtVision
             </span>
           </div>
 
@@ -760,7 +760,7 @@ function UploadPage({ onNavigate, onSelectSession }: {
               <div className="text-center">
                 <h3 className="text-foreground font-semibold mb-1">Start Live Session</h3>
                 <p className="text-muted-foreground text-sm max-w-xs">
-                  Connect a camera and CourtIQ will track your shots in real time.
+                  Connect a camera and CourtVision will track your shots in real time.
                 </p>
               </div>
               <button className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white rounded px-5 py-2.5 text-sm font-medium transition-colors">
