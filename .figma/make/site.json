@@ -1,0 +1,10 @@
+{
+  "description": "Upload or stream basketball footage to automatically track player stats like shooting accuracy and generate detailed performance reports.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
